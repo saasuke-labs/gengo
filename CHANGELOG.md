@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Previous and next page links: page and layout templates receive `.Prev` and `.Next` for the neighbouring pages of the same section (#5)
 - External data sources: declare HTTP services under `sources` and reference them from a page's `data` block; the response is available as `.Data` in markdown, page and layout templates
 - Markdown files can use Go template syntax when the page has data
 - `content` sections that discover pages from file globs and read title, layout, tags, flags, metadata and data from YAML front matter

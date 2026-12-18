@@ -118,8 +118,12 @@ sources:
 ### Template data
 
 - Layout and page templates receive `PageData`: `.Title`, `.Tags`, `.HTML`, `.Metadata`,
-  `.Section`, `.Sections`, `.Data`. The page template gets an empty `.Title`, `.Section`
-  and `.Sections`; only the layout gets them. No custom functions are registered.
+  `.Section`, `.Sections`, `.Data`, `.Prev`, `.Next`. The page template gets an empty
+  `.Title`, `.Section` and `.Sections`; only the layout gets them. No custom functions
+  are registered.
+- `.Prev`/`.Next` are `*PageLink` (`.Title`, `.Url`, `.Description`, `.PublishedAt`) for
+  the neighbouring pages in section order (manifest order, then glob order), nil at the
+  ends. Built in `scheduleTasks` by `neighbourLink`.
 - Section templates receive `.Section` and `.Pages` (`[]Page`: `.Title`, `.Description`,
   `.MarkdownPath`, `.PublishedAt`, `.Tags`, `.Flags`, `.Metadata`, `.OutFileName`), plus
   the `where` function: `{{ range .Pages | where "pinned,!archived" }}` (comma = AND,

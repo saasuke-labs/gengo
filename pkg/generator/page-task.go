@@ -30,6 +30,18 @@ type PageData struct {
 	Section  string
 	Sections []string
 	Data     map[string]interface{}
+	// Prev and Next link to the neighbouring pages of the same section, in
+	// section order. They are nil for the first and last page respectively.
+	Prev *PageLink
+	Next *PageLink
+}
+
+// PageLink describes a neighbouring page for previous/next navigation.
+type PageLink struct {
+	Title       string
+	Url         string
+	Description string
+	PublishedAt string
 }
 
 type PageTask struct {
@@ -44,6 +56,8 @@ type PageTask struct {
 	Section        string
 	Sections       []string
 	DataTasks      []DataTask
+	Prev           *PageLink
+	Next           *PageLink
 }
 
 // sourceRequestTimeout bounds each source fetch so a slow service cannot hang a build.
@@ -230,6 +244,8 @@ func (t PageTask) Execute() error {
 			Metadata: t.Metadata,
 			HTML:     html,
 			Data:     data,
+			Prev:     t.Prev,
+			Next:     t.Next,
 		})
 	}
 	html = applyTemplate(t.LayoutTemplate, PageData{
@@ -240,6 +256,8 @@ func (t PageTask) Execute() error {
 		Section:  t.Section,
 		Sections: t.Sections,
 		Data:     data,
+		Prev:     t.Prev,
+		Next:     t.Next,
 	})
 
 	savePage(html, t.OutputFile)

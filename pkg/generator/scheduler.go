@@ -3,7 +3,9 @@ package generator
 import (
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
+	"strings"
 )
 
 type Task interface {
@@ -78,7 +80,7 @@ func scheduleTasks(manifest ManifestFile, baseDir, outDir string) []Task {
 			})
 		}
 
-		for _, page := range section.Pages {
+		for i, page := range section.Pages {
 			outputFilename := convertExtension(page.MarkdownPath, ".html")
 			outPath := getFullPath(sectionBasePath, outputFilename)
 			pageTemplate := page.Template
@@ -121,6 +123,8 @@ func scheduleTasks(manifest ManifestFile, baseDir, outDir string) []Task {
 				Section:        sectionName,
 				Sections:       sections,
 				DataTasks:      dataTasks,
+				Prev:           neighbourLink(sectionName, section.Pages, i-1),
+				Next:           neighbourLink(sectionName, section.Pages, i+1),
 			})
 
 			for _, tag := range page.Tags {
@@ -155,4 +159,28 @@ func scheduleTasks(manifest ManifestFile, baseDir, outDir string) []Task {
 	}
 
 	return tasks
+}
+
+// neighbourLink returns the link to the page at index i of a section, or nil
+// when i is out of range. Pages keep the order they have in the section: the
+// order of the manifest, then content globs in file name order.
+func neighbourLink(sectionName string, pages []Page, i int) *PageLink {
+	if i < 0 || i >= len(pages) {
+		return nil
+	}
+
+	page := pages[i]
+	outputFilename := convertExtension(page.MarkdownPath, ".html")
+
+	title := page.Title
+	if title == "" {
+		title = strings.TrimSuffix(outputFilename, ".html")
+	}
+
+	return &PageLink{
+		Title:       title,
+		Url:         path.Join("/", sectionName, outputFilename),
+		Description: page.Description,
+		PublishedAt: page.PublishedAt,
+	}
 }
