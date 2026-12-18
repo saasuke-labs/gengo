@@ -104,6 +104,19 @@ data, `text/html` is inserted as HTML, anything else is a plain string.
 Requests time out after 15 seconds; a failed source logs a warning and leaves
 its key empty instead of failing the build.
 
+## Previous and next links
+
+Page and layout templates receive `.Prev` and `.Next`, the neighbouring pages
+of the same section, each with `.Title`, `.Url`, `.Description` and
+`.PublishedAt`. Pages follow the order they are listed in the section; pages
+found by `content` globs follow file name order. Both are empty at the ends of
+a section, so wrap them in `with`:
+
+```html
+{{ with .Prev }}<a href="{{ .Url }}">← {{ .Title }}</a>{{ end }}
+{{ with .Next }}<a href="{{ .Url }}">{{ .Title }} →</a>{{ end }}
+```
+
 ## Contributing
 
 Contributions are not accepted yet. Once the project stabilizes I will consider it. 
